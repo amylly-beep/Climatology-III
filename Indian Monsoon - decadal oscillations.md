@@ -2,11 +2,15 @@
 
 ## Coursework for Climatology III - R code
 
-### By Rosa Sandmann & Anni Myllymäki
+## By Rosa Sandmann & Anni Myllymäki
+
+### This code was used to analyse Indian Monsoon variation on decadal timescales. It includes preprocessing of ModE-RA data on precipitation (1420-2009), making a time series, and PCA analysis of it. Furthermore, there is code for regression of SLP anomalies against the precipitation data. 
 
 ### Full code:
 
 ```r
+
+####Code for Analysis for Poster about Indian Monsoon Variations on decadal time scales by Anni Myllymäki and Rosa Sandmann (December 2026)
 
 library(ncdf4)
 library(maps)
@@ -62,13 +66,13 @@ precip <- precip.JJAS[lon,lat,]
 
 
 ############
-#Time series plot: Precipitation Anomalies over India
+#Time series plot: Precipitation Anomalies over Indian monsoon region:
 
 #Seasonal sum in mm:
 days <- c(30,31,31,30)
 precip.JJAS.sum <- apply(precip3[lon,lat,,6:9], c(1:3), function(x) sum(x*days))*86400
 
-#Area-weighting over India
+#Area-weighting over Indian monsoon region
 weights <- matrix(rep(cos(3.14159 * lat1[lat] / 180), each=length(lon)),nrow=length(lon), ncol=length(lat))
 precip_mean <- apply(precip.JJAS.sum, 3, function(x) {sum(x * weights) / sum(weights)})
 
@@ -80,7 +84,7 @@ precip_anom <- precip_mean - mean(precip_mean, na.rm=TRUE)
 pdf(file.path(outdir, "precipitation_anomalies_India.pdf"), width=8, height=5)
 plot(years, precip_anom, type="h", lwd=1, col=ifelse(precip_anom >= 0, "royalblue", "sienna"),
      xlab="Year", ylab="Precipitation anomalies (mm/season)",
-     main="JJAS precipitation anomalies over India")
+     main="JJAS precipitation anomalies over Indian monsoon region")
 abline(h=0)
 dev.off()
 
@@ -112,7 +116,6 @@ variance_PC2 <- round(explained_variance[2], 1)
 
 
 #Plot preparation:
-
 #Change: revert lat
 x <- lon1[lon]
 y <- rev(lat1[lat])
@@ -121,38 +124,40 @@ zprecip <- plotpc_precip[,rev(1:length(lat))]
 zprecip2 <- plotpc_precip2[,rev(1:length(lat))]
 
 
-mycol <- c("blue4","blue2","cornflowerblue","cadetblue2","azure2","bisque1","burlywood1","brown1","brown3","darkred")
+#Symmetric levels for color scale:
+range(zprecip)
+range(zprecip2)
+mylevsprecip <- seq(-0.125, 0.125, by = 0.025)
 
-mylevsprecip <- max(max(zprecip),abs(min(zprecip)))*(c(0:10)-5)/5
-mylevsprecip2 <- max(max(zprecip2),abs(min(zprecip2)))*(c(0:10)-5)/5
+mycol <- c("blue4","blue2","cornflowerblue","cadetblue2","azure2","bisque1","burlywood1","brown1","brown3","darkred")
 
 
 
 #PC1 time series
 pdf(file.path(outdir, "precip_PC1_timeseries.pdf"), width = 8, height = 5)
-plot(years, plottime_precip, type="l", xlab="Time", ylab="PC1 for Indian Monsoon Precipitation",
-     main=paste0("PC1 for Indian Monsoon Precipitation (", variance_PC1, "% explained variance)"))
+plot(years, plottime_precip, type="l", xlab="Year", ylab="PC1",
+     main=paste0("PC1 for Indian JJAS monsoon precipitation\n", variance_PC1, "% explained variance"))
 abline(h = 0, lty = 2)
 dev.off()
 
 #PC1 map
 pdf(file.path(outdir, "precip_EOF1_map.pdf"), width = 6, height = 4)
 filled.contour(x, y, zprecip, levels=mylevsprecip, col=mycol,
-               plot.title=title(main="EOF1 for Indian Monsoon Precipitation", xlab="Longitude (°)", ylab="Latitude (°)"),
+               plot.title=title(main=paste0("EOF1: Indian JJAS monsoon precipitation\n", variance_PC1, "% explained variance"), xlab="Longitude (°)", ylab="Latitude (°)"),
                plot.axes={axis(1); axis(2); map("world", interior=F, add=T)})
 dev.off()
 
 #PC2 time series
 pdf(file.path(outdir, "precip_PC2_timeseries.pdf"), width = 8, height = 5)
-plot(years, plottime_precip2, type="l", xlab="Time", ylab="PC2",
-     main=paste0("PC2 for Indian Monsoon Precipitation (",variance_PC2, "% explained variance)"))
+plot(years, plottime_precip2, type="l", xlab="Year", ylab="PC2",
+     main=paste0("PC2 for Indian JJAS monsoon precipitation\n ",variance_PC2, "% explained variance"))
 abline(h = 0, lty = 2)
 dev.off()
 
 #PC2 map
 pdf(file.path(outdir, "precip_EOF2_map.pdf"), width = 6, height = 4)
-filled.contour(x, y, zprecip2, levels=mylevsprecip2, col=mycol,
-               plot.title=title(main="EOF2 for Indian Monsoon Precipitation", xlab="Longitude (°)", ylab="Latitude (°)"),
+filled.contour(x, y, zprecip2, levels=mylevsprecip, col=mycol,
+               plot.title=title(main=paste0("EOF2: Indian JJAS monsoon precipitation\n ",variance_PC2, "% explained variance"), xlab="Longitude (°)", ylab="Latitude (°)"),
                plot.axes={axis(1); axis(2); map("world", interior=F, add=T)})
 dev.off()
 
@@ -207,25 +212,29 @@ y2 <- rev(lat2)
 zPC1 <- beta_PC1[,rev(1:length(lat2))]
 zPC2 <- beta_PC2[,rev(1:length(lat2))]
 
-
-
-mylevPC1 <- max(max(zPC1),abs(min(zPC1)))*(c(0:10)-5)/5
-mylevPC2 <- max(max(zPC2),abs(min(zPC2)))*(c(0:10)-5)/5
-
+#Symmetric levels for color scale:
+range(zPC1)
+range(zPC2)
+mylevPC <- seq(-0.3, 0.3, by = 0.06)
 
 
 pdf(file.path(outdir, "SLP_regression_PC1.pdf"), width = 6, height = 4)
-filled.contour(x2,y2,zPC1,levels=mylevPC1,col=mycol,
-               plot.title=title(main="SLP regression on Indian monsoon PC1", xlab="Longitude (°)", ylab="Latitude (°)"),
-               plot.axes={axis(1); axis(2); map("world",interior=F,add=T)})
+filled.contour(x2,y2,zPC1,levels=mylevPC,col=mycol,
+               plot.title=title(main="Regression of Indian monsoon PC1 on SLP", xlab="Longitude (°)", ylab="Latitude (°)", cex.main=0.99),
+               plot.axes={axis(1); axis(2); map("world",interior=F,add=T)},
+               key.axes = {axis(4, at = mylevPC[seq(2, 10, 2)], las = 1)
+                 mtext("PC1/Pa", side = 1, line = 1, cex = 0.8)})
 dev.off()
 
 
-pdf(file.path(outdir, "SLP_regression_PC2.pdf"), width=8,height=5)
-filled.contour(x2,y2,zPC2, levels=mylevPC2, col=mycol, 
-               plot.title=title(main="SLP regression on Indian monsoon PC2", xlab="Longitude (°)", ylab="Latitude (°)"),
-               plot.axes={axis(1); axis(2);map("world",interior=FALSE,add=TRUE)})
+pdf(file.path(outdir, "SLP_regression_PC2.pdf"), width=6,height=4)
+filled.contour(x2,y2,zPC2, levels=mylevPC, col=mycol, 
+               plot.title=title(main="Regression of Indian monsoon PC2 on SLP", xlab="Longitude (°)", ylab="Latitude (°)", cex.main=0.99),
+               plot.axes={axis(1); axis(2);map("world",interior=FALSE,add=TRUE)},
+               key.axes = {axis(4, at = mylevPC[seq(2, 10, 2)], las = 1)
+                 mtext("PC2/Pa", side = 1, line = 1, cex = 0.8)})
 dev.off()
+
 
 
 
