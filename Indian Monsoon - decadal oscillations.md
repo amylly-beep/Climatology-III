@@ -4,7 +4,7 @@
 
 ## By Rosa Sandmann & Anni Myllymäki
 
-### This code was used to analyse Indian Monsoon variation on decadal timescales. It includes preprocessing of ModE-RA data on precipitation (1420-2009), making a time series, and PCA analysis of it. Furthermore, there is code for regression of SLP anomalies against the precipitation data. 
+### This code was used to analyse Indian Monsoon variation on decadal timescales. It includes preprocessing of ModE-RA data on precipitation (1420-2009), making a time series, and PCA analysis of it. Furthermore, there is code for regression of SLP anomalies against PC1 & PC2 of the ISM precipitation data. 
 
 ### Full code:
 
